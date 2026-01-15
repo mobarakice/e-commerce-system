@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package ecommerce.order.v1;
+
+option java_multiple_files = true;
+option java_package = "com.ecommerce.grpc.order.v1";
+
+import "google/protobuf/timestamp.proto";
+
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (OrderResponse);
+  rpc GetOrder(GetOrderRequest) returns (OrderResponse);
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+  rpc ConfirmPayment(ConfirmPaymentRequest) returns (OrderResponse);
+  rpc ShipOrder(ShipOrderRequest) returns (OrderResponse);
+  rpc CancelOrder(CancelOrderRequest) returns (OrderResponse);
+}
+
+message CreateOrderRequest {
+  string user_id = 1;
+  repeated OrderItemInput items = 2;
+  ShippingAddress shipping_address = 3;
+  optional string coupon_code = 4;
+}
+
+message OrderItemInput {
+  string product_id = 1;
+  string product_name = 2;
+  string sku = 3;
+  int32 quantity = 4;
+  Money unit_price = 5;
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+message ListOrdersRequest {
+  string user_id = 1;
+  optional string status = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ConfirmPaymentRequest {
+  string order_id = 1;
+}
+
+message ShipOrderRequest {
+  string order_id = 1;
+  string tracking_number = 2;
+}
+
+message CancelOrderRequest {
+  string order_id = 1;
+  string reason = 2;
+}
+
+message OrderResponse {
+  string id = 1;
+  string order_number = 2;
+  string user_id = 3;
+  repeated OrderItem items = 4;
+  Money subtotal = 5;
+  optional Money discount = 6;
+  optional Money shipping_cost = 7;
+  Money total = 8;
+  string status = 9;
+  ShippingAddress shipping_address = 10;
+  optional string coupon_code = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
+
+message ListOrdersResponse {
+  repeated OrderResponse orders = 1;
+  int32 total_count = 2;
+}
+
+message OrderItem {
+  string product_id = 1;
+  string product_name = 2;
+  string sku = 3;
+  int32 quantity = 4;
+  Money unit_price = 5;
+  Money total_price = 6;
+}
+
+message ShippingAddress {
+  string street = 1;
+  string city = 2;
+  optional string state = 3;
+  string postal_code = 4;
+  string country = 5;
+}
+
+message Money {
+  string amount = 1;
+  string currency = 2;
+}

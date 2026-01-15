@@ -1,0 +1,120 @@
+spring:
+  application:
+    name: ecommerce-backend
+  
+  # Database configuration
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ecommerce}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+  
+  # Flyway migrations
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    schemas:
+      - user_module
+      - product_module
+      - order_module
+      - payment_module
+      - inventory_module
+      - coupon_module
+  
+  # Redis configuration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  
+  # RabbitMQ configuration
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: /
+  
+  # Mail configuration
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+
+# Server configuration
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+
+# gRPC configuration
+grpc:
+  server:
+    port: ${GRPC_PORT:9090}
+    in-process-name: ecommerce-grpc
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+  tracing:
+    sampling:
+      probability: 1.0
+
+# Elasticsearch configuration
+elasticsearch:
+  uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
+  username: ${ELASTICSEARCH_USER:}
+  password: ${ELASTICSEARCH_PASSWORD:}
+
+# Application-specific configuration
+ecommerce:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:change-me-in-production}
+      expiration: 86400000 # 24 hours
+  
+  payment:
+    stripe:
+      api-key: ${STRIPE_API_KEY:}
+      webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  
+  storage:
+    s3:
+      bucket: ${S3_BUCKET:ecommerce-assets}
+      region: ${AWS_REGION:us-east-1}
+
+---
+# Development profile
+spring:
+  config:
+    activate:
+      on-profile: dev
+  
+  jpa:
+    show-sql: true
+  
+  flyway:
+    clean-disabled: false
+
+logging:
+  level:
+    com.ecommerce: DEBUG
+    org.springframework.security: DEBUG

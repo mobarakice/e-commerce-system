@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package ecommerce.user.v1;
+
+option java_multiple_files = true;
+option java_package = "com.ecommerce.grpc.user.v1";
+
+import "google/protobuf/timestamp.proto";
+
+service UserService {
+  rpc GetUser(GetUserRequest) returns (UserResponse);
+  rpc GetUserByEmail(GetUserByEmailRequest) returns (UserResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc UpdateProfile(UpdateProfileRequest) returns (UserResponse);
+  rpc VerifyUser(VerifyUserRequest) returns (UserResponse);
+  rpc AuthenticateUser(AuthenticateRequest) returns (AuthenticateResponse);
+}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserByEmailRequest {
+  string email = 1;
+}
+
+message CreateUserRequest {
+  string email = 1;
+  string password = 2;
+  string first_name = 3;
+  string last_name = 4;
+  optional string phone_number = 5;
+}
+
+message CreateUserResponse {
+  string user_id = 1;
+}
+
+message UpdateProfileRequest {
+  string user_id = 1;
+  string first_name = 2;
+  string last_name = 3;
+  optional string phone_number = 4;
+}
+
+message VerifyUserRequest {
+  string user_id = 1;
+}
+
+message AuthenticateRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message AuthenticateResponse {
+  bool success = 1;
+  optional string user_id = 2;
+  optional string token = 3;
+  optional string error_message = 4;
+}
+
+message UserResponse {
+  string id = 1;
+  string email = 2;
+  string first_name = 3;
+  string last_name = 4;
+  optional string phone_number = 5;
+  string status = 6;
+  repeated string roles = 7;
+  google.protobuf.Timestamp created_at = 8;
+}

@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: ecommerce-admin
+
+  # Vaadin configuration
+  vaadin:
+    launch-browser: true
+    url-mapping: "/*"
+
+server:
+  port: 8081
+
+# Logging
+logging:
+  level:
+    com.ecommerce.admin: DEBUG
+    com.vaadin: INFO
